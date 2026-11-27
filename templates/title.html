@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ title.name }}{% endblock %}
+{% block content %}
+<section class="detail-hero">
+    <div class="detail-layout">
+        <div class="detail-poster">
+            <img src="{{ title.image_url }}" alt="{{ title.name }}">
+        </div>
+        <div class="detail-content">
+            <span class="type-badge {{ title.type }}">{{ title.type }}</span>
+            <h1>{{ title.name }}</h1>
+            <p class="meta">
+                <span style="color:#46d369;font-weight:700">★ {{ title.rating }}</span>
+                · {{ title.year }} · {{ title.genre }}
+            </p>
+            <p class="desc">{{ title.description }}</p>
+            <div class="detail-actions">
+                {% if lib %}
+                <div class="current-status">
+                    In library: <strong>{{ lib.status.replace('_', ' ').title() }}</strong> · Priority {{ lib.priority }}/10
+                </div>
+                <select id="status-change">
+                    <option value="want_to" {% if lib.status == 'want_to' %}selected{% endif %}>Want to Play/Watch</option>
+                    <option value="currently" {% if lib.status == 'currently' %}selected{% endif %}>Currently Playing/Watching</option>
+                    <option value="completed" {% if lib.status == 'completed' %}selected{% endif %}>Completed / Watched</option>
+                </select>
+                <label style="color:#b3b3b3;font-size:0.9rem">Priority
+                    <input type="number" id="priority-change" min="1" max="10" value="{{ lib.priority }}">
+                </label>
+                <button class="btn btn-outline btn-sm" id="update-btn">Update</button>
+                <button class="btn btn-danger btn-sm" id="remove-btn">Remove</button>
+                {% else %}
+                <select id="add-status">
+                    <option value="want_to">Want to Play/Watch</option>
+                    <option value="currently">Currently Playing/Watching</option>
+                    <option value="completed">Completed / Watched</option>
+                </select>
+                <label style="color:#b3b3b3;font-size:0.9rem">Priority
+                    <input type="number" id="add-priority" min="1" max="10" value="5">
+                </label>
+                <button class="btn btn-accent" id="add-btn">+ Add to Library</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if recommendations %}
+<section class="row-section">
+    <div class="row-header">
+        <h2>More Like This</h2>
+        <span class="badge">Graph BFS</span>
+    </div>
+    <p class="section-note">Related titles found by Breadth-First Search on the content graph.</p>
+    <div class="card-row">
+        {% for t in recommendations %}
+        <a href="{{ url_for('title_detail', title_id=t.id) }}" class="card">
+            <div class="card-poster">
+                <img src="{{ t.image_url }}" alt="{{ t.name }}" loading="lazy">
+                <span class="card-type">{{ t.type }}</span>
+                <span class="card-rating">★ {{ t.rating }}</span>
+            </div>
+            <div class="card-body">
+                <h3>{{ t.name }}</h3>
+                <p>{{ t.genre }} · {{ t.year }}</p>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+const titleId = {{ title.id }};
+const addBtn = document.getElementById('add-btn');
+if (addBtn) {
+  addBtn.onclick = async () => {
+    const status = document.getElementById('add-status').value;
+    const priority = parseInt(document.getElementById('add-priority').value) || 5;
+    const res = await fetch('/api/library/add', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({title_id:titleId,status,priority})});
+    if ((await res.json()).ok) location.reload();
+  };
+}
+const updateBtn = document.getElementById('update-btn');
+if (updateBtn) {
+  updateBtn.onclick = async () => {
+    const status = document.getElementById('status-change').value;
+    const priority = parseInt(document.getElementById('priority-change').value) || 5;
+    await fetch('/api/library/update', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({title_id:titleId,status,priority})});
+    location.reload();
+  };
+}
+const removeBtn = document.getElementById('remove-btn');
+if (removeBtn) {
+  removeBtn.onclick = async () => {
+    if (!confirm('Remove from library?')) return;
+    await fetch('/api/library/remove', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({title_id:titleId})});
+    location.reload();
+  };
+}
+</script>
+{% endblock %}

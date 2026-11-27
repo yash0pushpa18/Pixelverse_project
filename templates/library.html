@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}My Library{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>My Library</h1>
+    <p>Manage statuses and priorities. The Priority Queue suggests what to do next.</p>
+</section>
+
+{% if next_item %}
+<div class="next-banner">
+    <div class="next-card">
+        <div class="next-info">
+            <span class="type-badge {{ next_item.type }}">{{ next_item.type }}</span>
+            <h3>▶ Suggested Next: {{ next_item.name }}</h3>
+            <p>{{ next_item.genre }} · Priority <strong>{{ next_item.priority }}/10</strong> · {{ next_item.status.replace('_', ' ').title() }}</p>
+        </div>
+        <a href="{{ url_for('title_detail', title_id=next_item.title_id) }}" class="btn btn-accent">Open</a>
+    </div>
+</div>
+{% endif %}
+
+{% if items %}
+<div class="library-list">
+    {% for item in items %}
+    <div class="library-item" data-id="{{ item.title_id }}">
+        <div class="lib-poster">
+            {% if item.image_url is defined and item.image_url %}
+            <img src="{{ item.image_url }}" alt="">
+            {% endif %}
+        </div>
+        <div class="lib-info">
+            <a href="{{ url_for('title_detail', title_id=item.title_id) }}"><h3>{{ item.name }}</h3></a>
+            <p>{{ item.genre }} · {{ item.year }} · ★ {{ item.rating }}</p>
+        </div>
+        <div class="lib-controls">
+            <select class="status-select" data-id="{{ item.title_id }}">
+                <option value="want_to" {% if item.status == 'want_to' %}selected{% endif %}>Want to</option>
+                <option value="currently" {% if item.status == 'currently' %}selected{% endif %}>Currently</option>
+                <option value="completed" {% if item.status == 'completed' %}selected{% endif %}>Completed</option>
+            </select>
+            <label class="priority-label">
+                Priority
+                <input type="number" class="priority-input" min="1" max="10" value="{{ item.priority }}" data-id="{{ item.title_id }}">
+            </label>
+            <button class="btn btn-danger btn-sm remove-btn" data-id="{{ item.title_id }}">Remove</button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <h2>Your library is empty</h2>
+    <p>Browse the catalogue and add games, movies or series to start tracking.</p>
+    <a href="{{ url_for('catalogue') }}" class="btn btn-accent">Browse Catalogue</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.status-select').forEach(sel => {
+    sel.addEventListener('change', async (e) => {
+        await fetch('/api/library/update', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({title_id: parseInt(e.target.dataset.id), status: e.target.value})
+        });
+        location.reload();
+    });
+});
+document.querySelectorAll('.priority-input').forEach(inp => {
+    inp.addEventListener('change', async (e) => {
+        await fetch('/api/library/update', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({title_id: parseInt(e.target.dataset.id), priority: parseInt(e.target.value)})
+        });
+        location.reload();
+    });
+});
+document.querySelectorAll('.remove-btn').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+        if (!confirm('Remove from library?')) return;
+        await fetch('/api/library/remove', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({title_id: parseInt(e.target.dataset.id)})
+        });
+        location.reload();
+    });
+});
+</script>
+{% endblock %}

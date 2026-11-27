@@ -1,0 +1,9 @@
+{% macro poster(t) %}
+<div class="card-poster type-{{ t.type }}">
+  <div class="poster-inner">
+    <span class="card-type">{{ t.type }}</span>
+    <span class="card-rating">★ {{ t.rating }}</span>
+    <div class="poster-title">{{ t.name }}</div>
+  </div>
+</div>
+{% endmacro %}

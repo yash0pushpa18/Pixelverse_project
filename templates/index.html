@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+{% set hero = featured[0] if featured else none %}
+
+<section class="hero">
+    <div class="hero-bg hero-cinematic">
+        {% if hero and hero.image_url %}
+        <img src="{{ hero.image_url }}" alt="{{ hero.name }}" class="hero-side-poster">
+        {% endif %}
+    </div>
+    <div class="hero-content">
+        <span class="hero-badge">Featured on PixelVerse</span>
+        {% if hero %}
+        <h1>{{ hero.name }}</h1>
+        <div class="hero-meta">
+            <span class="rating">★ {{ hero.rating }}</span>
+            <span>{{ hero.year }}</span>
+            <span>{{ hero.genre }}</span>
+            <span class="type-badge {{ hero.type }}">{{ hero.type }}</span>
+        </div>
+        <p class="hero-desc">{{ hero.description }}</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('title_detail', title_id=hero.id) }}" class="btn btn-primary">▶ View Details</a>
+            <a href="{{ url_for('catalogue') }}" class="btn btn-secondary">Browse Catalogue</a>
+            <a href="{{ url_for('library') }}" class="btn btn-outline">My Library</a>
+        </div>
+        {% else %}
+        <h1>One Platform.<br>Infinite Worlds.</h1>
+        <p class="hero-desc">Track games, movies & series. Graph BFS recommendations. Priority Queue for what to play next.</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('catalogue') }}" class="btn btn-primary">Browse Catalogue</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% if next_item %}
+<div class="next-banner">
+    <div class="next-card">
+        <div class="next-info">
+            <span class="type-badge {{ next_item.type }}">{{ next_item.type }}</span>
+            <h3>▶ Play / Watch Next: {{ next_item.name }}</h3>
+            <p>{{ next_item.genre }} · Priority {{ next_item.priority }}/10 · {{ next_item.status.replace('_', ' ').title() }}</p>
+        </div>
+        <a href="{{ url_for('title_detail', title_id=next_item.title_id) }}" class="btn btn-accent">Open</a>
+    </div>
+</div>
+{% endif %}
+
+{% macro row(title, items, more=None) %}
+<section class="row-section">
+    <div class="row-header">
+        <h2>{{ title }}</h2>
+        {% if more %}<a href="{{ more }}">Explore All →</a>{% endif %}
+    </div>
+    <div class="card-row">
+        {% for t in items %}
+        <a href="{{ url_for('title_detail', title_id=t.id) }}" class="card">
+            <div class="card-poster">
+                <img src="{{ t.image_url }}" alt="{{ t.name }}" loading="lazy">
+                <span class="card-type">{{ t.type }}</span>
+                <span class="card-rating">★ {{ t.rating }}</span>
+            </div>
+            <div class="card-body">
+                <h3>{{ t.name }}</h3>
+                <p>{{ t.genre }} · {{ t.year }}</p>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endmacro %}
+
+{{ row("Trending Now", featured) }}
+{{ row("Top Games", games, url_for('catalogue', type='game')) }}
+{{ row("Popular Movies", movies, url_for('catalogue', type='movie')) }}
+{{ row("Top Series", series, url_for('catalogue', type='series')) }}
+{% endblock %}

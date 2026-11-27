@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h1>Search Results</h1>
+    {% if q %}<p>Results for “{{ q }}”</p>{% else %}<p>Enter a search term above.</p>{% endif %}
+</section>
+{% if results %}
+<div class="card-grid">
+    {% for t in results %}
+    <a href="{{ url_for('title_detail', title_id=t.id) }}" class="card">
+        <div class="card-poster">
+            <img src="{{ t.image_url }}" alt="{{ t.name }}" loading="lazy">
+            <span class="card-type">{{ t.type }}</span>
+            <span class="card-rating">★ {{ t.rating }}</span>
+        </div>
+        <div class="card-body">
+            <h3>{{ t.name }}</h3>
+            <p>{{ t.genre }} · {{ t.year }}</p>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <h2>No results found</h2>
+    <p>Try another title or use <strong>Ask AI</strong> for recommendations.</p>
+    <a href="{{ url_for('catalogue') }}" class="btn btn-accent">Browse Catalogue</a>
+</div>
+{% endif %}
+{% endblock %}

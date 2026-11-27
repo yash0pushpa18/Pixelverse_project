@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}DSA Concepts{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>Data Structures & Algorithms</h1>
+    <p>How PixelVerse uses Graph BFS and a Heap-based Priority Queue.</p>
+</section>
+
+<div class="dsa-wrap">
+    <div class="dsa-section">
+        <h2>1. Graph + Breadth-First Search (BFS)</h2>
+        <p>Each game, movie, or series is a <strong>vertex</strong>. An <strong>edge</strong> connects titles that share genre, theme, franchise, or style. Relationships are stored as an adjacency list.</p>
+        <p>When you open a title, the backend runs BFS starting from that title:</p>
+        <ul>
+            <li>Uses a queue and a visited set</li>
+            <li>Explores neighbors level by level</li>
+            <li>Collects related titles not already marked completed</li>
+            <li>Returns the first few candidates as “More Like This”</li>
+        </ul>
+        <div class="complexity-box">
+            <h3>Complexity</h3>
+            <table>
+                <tr><th>Operation</th><th>Time</th><th>Space</th></tr>
+                <tr><td>BFS traversal</td><td>O(V + E)</td><td>O(V)</td></tr>
+                <tr><td>Build graph</td><td>O(E)</td><td>O(V + E)</td></tr>
+            </table>
+            <p>V = reachable titles, E = edges among them.</p>
+        </div>
+    </div>
+
+    <div class="dsa-section">
+        <h2>2. Priority Queue (Binary Heap)</h2>
+        <p>Unfinished titles (Want to / Currently) go into a <strong>max-heap</strong> keyed by user-assigned priority (1–10). Python’s <code>heapq</code> is a min-heap, so we store negative priority.</p>
+        <p>“Play / Watch Next” peeks at the root — the highest-priority unfinished title.</p>
+        <div class="complexity-box">
+            <h3>Complexity</h3>
+            <table>
+                <tr><th>Operation</th><th>Best</th><th>Average / Worst</th><th>Space</th></tr>
+                <tr><td>Insert</td><td>O(1)</td><td>O(log n)</td><td>O(1)</td></tr>
+                <tr><td>Peek</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+                <tr><td>Extract</td><td>O(log n)</td><td>O(log n)</td><td>O(1)</td></tr>
+                <tr><td>Build heap</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="dsa-section">
+        <h2>3. Why these structures?</h2>
+        <ul>
+            <li><strong>Graph BFS</strong> gives explainable, relationship-based recommendations without machine learning.</li>
+            <li><strong>Priority Queue</strong> lets the user control “what next” with a simple priority number.</li>
+            <li>AI chat uses the same graph + genre filters to answer natural-language requests.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

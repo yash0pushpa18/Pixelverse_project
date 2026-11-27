@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PixelVerse{% endblock %} – One Platform. Infinite Worlds.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="nav-inner">
+            <a href="{{ url_for('index') }}" class="logo">
+                <span class="logo-mark">◆</span> PixelVerse
+            </a>
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+                <a href="{{ url_for('catalogue') }}" class="{% if request.endpoint == 'catalogue' %}active{% endif %}">Catalogue</a>
+                <a href="{{ url_for('library') }}" class="{% if request.endpoint == 'library' %}active{% endif %}">My Library</a>
+                <a href="{{ url_for('dsa') }}" class="{% if request.endpoint == 'dsa' %}active{% endif %}">DSA Info</a>
+            </div>
+            <form class="search-form" action="{{ url_for('search') }}" method="get">
+                <input type="search" name="q" placeholder="Titles, genres…" value="{{ request.args.get('q', '') }}" autocomplete="off">
+                <button type="submit">Search</button>
+            </form>
+        </div>
+    </nav>
+
+    <main class="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <p><strong>PixelVerse</strong> — DSA Project · Graph BFS + Priority Queue · Rayat Bahra University</p>
+            <p>Team: Pushpinder Prashar · Tanmay · Hemant Dogra · 2026–27</p>
+        </div>
+    </footer>
+
+    <!-- AI Chat Widget -->
+    <div id="chat-widget">
+        <button id="chat-toggle" aria-label="Open AI assistant">
+            <span class="chat-icon">✦</span>
+            <span class="chat-label">Ask AI</span>
+        </button>
+        <div id="chat-panel" class="hidden">
+            <div class="chat-header">
+                <div>
+                    <strong>PixelVerse AI</strong>
+                    <span class="chat-sub">Recommendations from your catalogue graph</span>
+                </div>
+                <button id="chat-close" aria-label="Close">×</button>
+            </div>
+            <div id="chat-messages">
+                <div class="chat-msg bot">
+                    Hi! Tell me a title you like, a genre, or a mood — e.g. “sci-fi games like Cyberpunk”, “best horror series”, “something funny to watch”.
+                </div>
+            </div>
+            <form id="chat-form">
+                <input type="text" id="chat-input" placeholder="What are you in the mood for?" autocomplete="off">
+                <button type="submit">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script>
+      // Navbar solid on scroll
+      const nav = document.getElementById('navbar');
+      window.addEventListener('scroll', () => {
+        nav.classList.toggle('scrolled', window.scrollY > 40);
+      });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

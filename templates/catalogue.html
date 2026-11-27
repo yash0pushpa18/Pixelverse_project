@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Catalogue{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h1>Catalogue</h1>
+    <p>Browse the full library of games, movies and series.</p>
+    <div class="filter-tabs">
+        <a href="{{ url_for('catalogue') }}" class="{% if not type_filter %}active{% endif %}">All</a>
+        <a href="{{ url_for('catalogue', type='game') }}" class="{% if type_filter == 'game' %}active{% endif %}">Games</a>
+        <a href="{{ url_for('catalogue', type='movie') }}" class="{% if type_filter == 'movie' %}active{% endif %}">Movies</a>
+        <a href="{{ url_for('catalogue', type='series') }}" class="{% if type_filter == 'series' %}active{% endif %}">Series</a>
+    </div>
+</section>
+<div class="card-grid">
+    {% for t in items %}
+    <a href="{{ url_for('title_detail', title_id=t.id) }}" class="card">
+        <div class="card-poster">
+            <img src="{{ t.image_url }}" alt="{{ t.name }}" loading="lazy">
+            <span class="card-type">{{ t.type }}</span>
+            <span class="card-rating">★ {{ t.rating }}</span>
+        </div>
+        <div class="card-body">
+            <h3>{{ t.name }}</h3>
+            <p>{{ t.genre }} · {{ t.year }}</p>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}
